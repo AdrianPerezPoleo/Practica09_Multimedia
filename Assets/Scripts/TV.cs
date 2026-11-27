@@ -28,10 +28,10 @@ public class TV : MonoBehaviour
     {
         if (Input.GetKey("s")) {
            //Asignar a la mainTexture del material lo que capta la cámara. La captura se inicia con nombrevariable_webcamtexture.Start()
-           webCamTexture.Start();
+           webCamTexture.Play();
         }
         if (Input.GetKey("p")) {
-          //parar la captura de video
+          webCamTexture.Stop();
         }
         if (Input.GetKey("x")) {
            
