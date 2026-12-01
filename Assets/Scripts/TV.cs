@@ -1,41 +1,49 @@
 using System.Collections;
 using System.Collections.Generic;
+using System.IO; // Necesario para guardar archivos con File.WriteAllBytes
 using UnityEngine;
 
 
 public class TV : MonoBehaviour
 {
-    //Declaración de variables: Material, WebCamTexture y String para almacenar el path del directorio donde almacenar las imágenes.
     private Material tvMaterial;
     private WebCamTexture webCamTexture;
-   
     int captureCounter = 1;
-
 
     // Start is called before the first frame update
     void Start()
     {
-        //Inicializar el material al que posteriormente se asignará cada imagen-frame de la cámara. Es necesario obtener el Renderer del objeto sobre el que se pinta, y acceder a su material.
-        //Usar el constructor de WebCamTexture para inicializar una variable de ese tipo.
         tvMaterial = GetComponent<Renderer>().material;
         webCamTexture = new WebCamTexture();
-        tvMaterial.mainTexture = webCamTexture;
     }
 
 
     // Update is called once per frame
     void Update()
     {
-        if (Input.GetKey("s")) {
-           //Asignar a la mainTexture del material lo que capta la cámara. La captura se inicia con nombrevariable_webcamtexture.Start()
-           webCamTexture.Play();
+        if (Input.GetKeyDown("s")) {
+            tvMaterial.mainTexture = webCamTexture;
+            Debug.Log("Cámara activa: " + webCamTexture.deviceName);
+            webCamTexture.Play();
         }
-        if (Input.GetKey("p")) {
-          webCamTexture.Stop();
+        if (Input.GetKeyDown("p")) {
+            webCamTexture.Stop();
         }
-        if (Input.GetKey("x")) {
-           
-           //Tomar fotogramas
+        if (Input.GetKeyDown("x")) {
+            if (webCamTexture.isPlaying) {
+                //Tomar fotogramas
+                Texture2D snapshot = new Texture2D(webCamTexture.width, webCamTexture.height);
+                snapshot.SetPixels(webCamTexture.GetPixels());
+                snapshot.Apply();
+
+                byte[] bytes = snapshot.EncodeToPNG();
+                string filePath = Application.dataPath + "/CapturedFrames/frame_" + captureCounter + ".png";
+                System.IO.File.WriteAllBytes(filePath, bytes);
+
+                Debug.Log("Frame capturado y guardado en: " + filePath);
+                captureCounter++;
+            }
+
         }
     }
 }
